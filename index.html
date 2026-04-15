@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANS Hybrid Installment Web App</title>
+<style>
+  :root {
+    --bg: #0b1f3a;
+    --card: #10294d;
+    --card2: #173865;
+    --text: #f5f8ff;
+    --muted: #b7c5df;
+    --accent: #ffffff;
+    --line: rgba(255,255,255,.12);
+    --ok: #27c281;
+    --warn: #ffcf5a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg, #08162b 0%, #0b1f3a 60%, #0c2647 100%);
+    color: var(--text);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  .hero {
+    display:flex; gap:16px; align-items:center; justify-content:space-between;
+    padding: 20px; border:1px solid var(--line); background: rgba(255,255,255,.04);
+    border-radius: 20px; backdrop-filter: blur(8px);
+  }
+  .brand h1 { margin:0 0 8px; font-size: 28px; }
+  .brand p { margin:0; color: var(--muted); }
+  .pill {
+    padding:10px 14px; border-radius: 999px; border:1px solid var(--line);
+    background: rgba(255,255,255,.06); color: var(--text); font-size: 13px;
+  }
+  .grid { display:grid; grid-template-columns: 1.1fr .9fr; gap:18px; margin-top:18px; }
+  .card {
+    background: rgba(255,255,255,.05);
+    border:1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+  }
+  .card h2 { margin: 0 0 14px; font-size: 20px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: -6px; margin-bottom: 14px; }
+  .form-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:14px; }
+  .form-grid-3 { display:grid; grid-template-columns: repeat(3,1fr); gap:14px; }
+  label { display:block; font-size:13px; color: var(--muted); margin-bottom:6px; }
+  input, select, textarea, button {
+    width:100%; border-radius: 14px; border:1px solid var(--line); outline:none;
+    padding: 12px 14px; font-size:15px;
+  }
+  input, select, textarea {
+    background: rgba(255,255,255,.07); color: var(--text);
+  }
+  select option { color:#111; }
+  textarea { min-height: 92px; resize: vertical; }
+  button {
+    background: white; color: #0b1f3a; font-weight: 700; cursor:pointer;
+  }
+  button.secondary {
+    background: transparent; color: var(--text);
+  }
+  .row-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .row-actions > * { flex: 1; min-width: 160px; }
+  .result {
+    margin-top: 14px; padding:16px; border-radius: 16px; background: rgba(255,255,255,.05); border:1px solid var(--line);
+  }
+  .result-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:12px; }
+  .stat {
+    background: rgba(255,255,255,.05);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px;
+  }
+  .stat b { display:block; font-size:12px; color: var(--muted); margin-bottom:6px; }
+  .stat span { font-size:22px; font-weight: 800; }
+  .big {
+    background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:12px;
+  }
+  .step2 { display:none; }
+  .step2.show { display:block; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .table-wrap { overflow:auto; margin-top: 14px; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { color: var(--muted); font-weight:600; }
+  .badge {
+    display:inline-block; padding:6px 10px; border-radius:999px; background: rgba(39,194,129,.15);
+    color:#9df0c8; font-size: 12px; border:1px solid rgba(39,194,129,.25);
+  }
+  .danger {
+    background: rgba(255,255,255,.02); color:#ffdbdb; border-color: rgba(255,255,255,.1);
+  }
+  .sig-wrap { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top: 12px; }
+  .sig-box { border:1px dashed rgba(255,255,255,.25); border-radius:16px; padding:12px; }
+  canvas { width:100%; height:140px; background:#fff; border-radius:12px; touch-action:none; }
+  .footer-note { margin-top: 18px; color: var(--muted); font-size: 12px; text-align:center; }
+  @media (max-width: 860px) {
+    .grid, .form-grid, .form-grid-3, .sig-wrap { grid-template-columns: 1fr; }
+    .hero { flex-direction:column; align-items:flex-start; }
+  }
+  @media print {
+    body { background: white; color: #111; }
+    .no-print { display:none !important; }
+    .card { border: 1px solid #ddd; box-shadow:none; background:white; color:#111; }
+    input, select, textarea { color:#111; border:1px solid #ccc; }
+    .step2 { display:block !important; }
+    .wrap { max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero no-print">
+    <div class="brand">
+      <h1>ANS Hybrid Installment</h1>
+      <p>Step 1 customer estimate • Step 2 staff confirm • Standalone web version</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="pill">Products: <span id="countProducts"></span></div>
+      <div class="pill">Care Plan: 2%</div>
+      <div class="pill">Saved Records: <span id="countRecords">0</span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Step 1 — Customer Inquiry</h2>
+      <div class="sub">Customer ကို monthly ခန့်မှန်းတန်ဖိုးပြရန်</div>
+
+      <div class="form-grid">
+        <div>
+          <label for="brand">Phone Brand</label>
+          <select id="brand"></select>
+        </div>
+        <div>
+          <label for="model">Model</label>
+          <select id="model"></select>
+        </div>
+        <div>
+          <label for="color">Colour</label>
+          <select id="color"></select>
+        </div>
+        <div>
+          <label for="price">Price (Ks)</label>
+          <input id="price" type="number" readonly />
+        </div>
+        <div>
+          <label for="plan">Plan</label>
+          <select id="plan">
+            <option>Silver</option>
+            <option>Gold</option>
+            <option>Platinum</option>
+          </select>
+        </div>
+        <div>
+          <label for="months">Monthly Plan</label>
+          <select id="months">
+            <option value="3M">3M</option>
+            <option value="6M">6M</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-actions" style="margin-top:14px;">
+        <button id="btnCalculate">Calculate</button>
+        <button id="btnConfirm" class="secondary">Go to Step 2</button>
+      </div>
+
+      <div class="result" id="resultBox">
+        <div class="result-grid">
+          <div class="stat"><b>Plan</b><span id="rPlan">-</span></div>
+          <div class="stat"><b>Interest</b><span id="rInterest">-</span></div>
+          <div class="stat"><b>Down Payment</b><span id="rDown">-</span></div>
+          <div class="stat"><b>Monthly Amount</b><span id="rMonthly">-</span></div>
+        </div>
+        <div class="big">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div><b style="display:block;color:var(--muted);font-size:12px;">Balance</b><div id="rBalance" style="font-size:20px;font-weight:800;">-</div></div>
+            <div><b style="display:block;color:var(--muted);font-size:12px;">Total With Interest</b><div id="rTotal" style="font-size:20px;font-weight:800;">-</div></div>
+            <div><b style="display:block;color:var(--muted);font-size:12px;">Care Plan</b><div id="rCare" style="font-size:20px;font-weight:800;">-</div></div>
+          </div>
+          <div class="hint">Calculation uses your Excel logic: plan-based down payment + interest.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Summary</h2>
+      <div class="sub">Selected item and live formula view</div>
+      <div id="liveSummary" class="big">No selection yet.</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Plan</th><th>Down Payment</th><th>3M</th><th>6M</th></tr>
+          </thead>
+          <tbody id="planTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card step2" id="step2Section" style="margin-top:18px;">
+    <h2>Step 2 — Staff Confirm Form</h2>
+    <div class="sub">Customer agree ဖြစ်ပြီးမှ data သိမ်းရန် / print ထုတ်ရန်</div>
+
+    <div class="form-grid-3">
+      <div><label>Date</label><input id="sDate" type="date" /></div>
+      <div><label>Customer Name</label><input id="customerName" /></div>
+      <div><label>Customer Phone No</label><input id="customerPhone" /></div>
+      <div><label>Customer NRC No</label><input id="customerNrc" /></div>
+      <div><label>Customer Address</label><input id="customerAddress" /></div>
+      <div><label>IMEI</label><input id="imei" /></div>
+
+      <div><label>Guarantor Name</label><input id="guarantorName" /></div>
+      <div><label>Guarantor Phone No</label><input id="guarantorPhone" /></div>
+      <div><label>Guarantor NRC No</label><input id="guarantorNrc" /></div>
+      <div><label>Guarantor Address</label><input id="guarantorAddress" /></div>
+      <div>
+        <label>Care Plan</label>
+        <select id="carePlan">
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div><label>Remark</label><input id="remark" /></div>
+    </div>
+
+    <div class="sig-wrap">
+      <div class="sig-box">
+        <label>Customer Signature</label>
+        <canvas id="sigCustomer" width="500" height="140"></canvas>
+        <div class="row-actions" style="margin-top:8px;"><button class="secondary" id="clearCustomer">Clear Signature</button></div>
+      </div>
+      <div class="sig-box">
+        <label>Shop Signature</label>
+        <canvas id="sigShop" width="500" height="140"></canvas>
+        <div class="row-actions" style="margin-top:8px;"><button class="secondary" id="clearShop">Clear Signature</button></div>
+      </div>
+    </div>
+
+    <div class="row-actions no-print" style="margin-top:14px;">
+      <button id="btnSave">Save Record</button>
+      <button id="btnPrint" class="secondary">Print / PDF</button>
+      <button id="btnExport" class="secondary">Export CSV</button>
+      <button id="btnReset" class="secondary">Reset Form</button>
+    </div>
+
+    <div class="table-wrap no-print">
+      <table id="recordsTable">
+        <thead>
+          <tr>
+            <th>Date</th><th>Name</th><th>Phone</th><th>Brand</th><th>Model</th><th>Price</th><th>Plan</th><th>Monthly</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer-note">Standalone HTML • localStorage save • CSV export • print-ready</div>
+</div>
+
+<script>
+const PRODUCTS = [{"brand": "iPhone", "model": "iPhone 17 Pro Max(256GB)", "colors": ["Orange", "Silver", "Blue"], "price": 6530000}, {"brand": "iPhone", "model": "iPhone 17 Pro Max(512GB)", "colors": ["Orange", "Silver", "Blue"], "price": 7550000}, {"brand": "iPhone", "model": "iPhone 17 Pro Max(1TB)", "colors": ["Orange", "Silver", "Blue"], "price": 8570000}, {"brand": "iPhone", "model": "iPhone 17 Pro Max(2TB)", "colors": ["Orange", "Silver", "Blue"], "price": 10600000}, {"brand": "iPhone", "model": "iPhone 17 Pro (256GB)", "colors": ["Orange", "Silver", "Blue"], "price": 6020000}, {"brand": "iPhone", "model": "iPhone 17 Pro (512GB)", "colors": ["Orange", "Silver", "Blue"], "price": 7040000}, {"brand": "iPhone", "model": "iPhone 17 Pro (1TB)", "colors": ["Orange", "Silver", "Blue"], "price": 8060000}, {"brand": "iPhone", "model": "iPhone 17 Air (256GB)", "colors": ["Sky blue", "Light Gold", "Cloud White", "Space Grey"], "price": 4760000}, {"brand": "iPhone", "model": "iPhone 17 Air (512GB)", "colors": ["Sky blue", "Light Gold", "Cloud White", "Space Grey"], "price": 5760000}, {"brand": "iPhone", "model": "iPhone 17 Air (1TB)", "colors": ["Sky blue", "Light Gold", "Cloud White", "Space Grey"], "price": 6760000}, {"brand": "iPhone", "model": "iPhone 17 X/A (256GB)", "colors": ["Sage", "Blue", "Lavender", "White", "Black"], "price": 4500000}, {"brand": "iPhone", "model": "iPhone 17 (512GB)", "colors": ["Sage", "Blue", "Lavender", "White", "Black"], "price": 5520000}, {"brand": "iPhone", "model": "iPhone 17e (256GB)", "colors": ["Sage", "Blue", "Lavender", "White", "Black"], "price": 3480000}, {"brand": "iPhone", "model": "iPhone 17e (512GB)", "colors": ["Sage", "Blue", "Lavender", "White", "Black"], "price": 4500000}, {"brand": "iPhone", "model": "iPhone 16 (128GB)", "colors": ["Black", "White", "Ultramarine", "pink", "Teal"], "price": 3570000}, {"brand": "iPhone", "model": "iPhone 15 (128GB)", "colors": ["Black", "White", "Blue", "Yellow", "Pink"], "price": 2920000}, {"brand": "iPhone", "model": "iPhone 14 (128GB)", "colors": ["Midnignt", "Starlight", "Red", "Blue", "Purple", "Yellow"], "price": 2420000}, {"brand": "iPhone", "model": "ipad Air 11\" (M4) WF (128 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 2970000}, {"brand": "iPhone", "model": "ipad Air 11\" (M4) WF (256 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 3440000}, {"brand": "iPhone", "model": "ipad Air 11\" (M4) CL (128 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 3670000}, {"brand": "iPhone", "model": "ipad Air 11\" (M4) CL (256 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 4140000}, {"brand": "iPhone", "model": "ipad Air 13\" (M4) WF (128 GB", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 3910000}, {"brand": "iPhone", "model": "ipad Air 13\" (M4) WF (256 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 4360000}, {"brand": "iPhone", "model": "ipad Air 13\" (M4) CL (128 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 4610000}, {"brand": "iPhone", "model": "ipad Air 13\" (M4) CL (256 GB)", "colors": ["Blue", "Purple", "Starlight", "Space Gray"], "price": 5060000}, {"brand": "iPhone", "model": "Ipad 11th Gen 11\"(Wifi) (A16) (128)", "colors": ["Blue", "Sliver", "Blue"], "price": 1810000}, {"brand": "iPhone", "model": "Ipad 11th Gen 11\"(Wifi) (A16) (256)", "colors": ["Blue", "Sliver", "Blue"], "price": 2270000}, {"brand": "iPhone", "model": "Ipad 11th Gen 11\"(CL) (A16) (128)", "colors": ["Blue", "Sliver", "Blue"], "price": 2500000}, {"brand": "iPhone", "model": "Ipad 11th Gen 11\"(CL) (A16) (256)", "colors": ["Blue", "Sliver", "Blue"], "price": 2950000}, {"brand": "iPhone", "model": "ipad Pro 11\" (M5) WF (256)", "colors": ["Silver", "Space Gray"], "price": 4650000}, {"brand": "iPhone", "model": "ipad Pro 11\" (M5) WF (512)", "colors": ["Silver", "Space Gray"], "price": 5540000}, {"brand": "iPhone", "model": "ipad Pro 11\" (M5) CL (256)", "colors": ["Silver", "Space Gray"], "price": 5540000}, {"brand": "iPhone", "model": "ipad Pro 11\" (M5) CL (512)", "colors": ["Silver", "Space Gray"], "price": 6430000}, {"brand": "iPhone", "model": "ipad Pro 13\" (M5) WF (256)", "colors": ["Silver", "Space Gray"], "price": 5980000}, {"brand": "iPhone", "model": "ipad Pro 13\" (M5) WF (512)", "colors": ["Silver", "Space Gray"], "price": 6870000}, {"brand": "iPhone", "model": "ipad Pro 13\" (M5) CL (256)", "colors": ["Silver", "Space Gray"], "price": 6870000}, {"brand": "iPhone", "model": "ipad Pro 13\" (M5) CL (512)", "colors": ["Silver", "Space Gray"], "price": 7760000}, {"brand": "iPhone", "model": "Macbook Air 13,6\" M4 8C (16/256) ZPA", "colors": ["Starlight"], "price": 4150000}, {"brand": "iPhone", "model": "Macbook Neo 13\" (8/256GB)", "colors": ["Yellow"], "price": 3080000}, {"brand": "iPhone", "model": "Iwatch SE 3 (GPS) (40mm)(M/L) (Sport Band)", "colors": ["Midnight", "Starlight", "Gold"], "price": 1260000}, {"brand": "iPhone", "model": "Iwatch SE 3 (GPS) (44mm)(M/L) (Sport Band)", "colors": ["Midnight", "Starlight", "Gold"], "price": 1390000}, {"brand": "iPhone", "model": "Iwatch Series 11 (GPS) (46mm)(S/M) (Sport Band)", "colors": ["Jet Black", "Rose Gold", "Silver", "Space Gray"], "price": 1930000}, {"brand": "iPhone", "model": "Iwatch Series 11 (GPS) (46mm)(S/M) (Sport Band)", "colors": ["Jet Black", "Rose Gold", "Silver", "Space Gray"], "price": 1930000}, {"brand": "iPhone", "model": "Iwatch Ultra 3 (GPS) (49mm) (M/L) (Sport Band)", "colors": ["Natural Titanium", "Black Titanium"], "price": 3700000}, {"brand": "iPhone", "model": "Iwatch Ultra 3 (GPS) (49mm) (M/L) (Milanese Band)", "colors": ["Natural Titanium", "Black Titanium"], "price": 4240000}, {"brand": "Samsung", "model": "Galaxy-A07 (4/64GB)", "colors": ["Black", "Green", "Violet"], "price": 432000}, {"brand": "Samsung", "model": "Galaxy-A07 (4/128GB)", "colors": ["Black", "Green", "Violet"], "price": 519000}, {"brand": "Samsung", "model": "Galaxy-A07 (6/128GB)", "colors": ["Black", "Green", "Violet"], "price": 588000}, {"brand": "Samsung", "model": "Galaxy-A17 (4/128GB)", "colors": ["Black", "Green", "Blue"], "price": 738000}, {"brand": "Samsung", "model": "Galaxy-A07 5G (4/128GB)", "colors": ["Black", "Green", "Violet"], "price": 790000}, {"brand": "Samsung", "model": "Galaxy-A17 5G(8/128GB)", "colors": ["Black", "Green", "Blue"], "price": 871000}, {"brand": "Samsung", "model": "Galaxy-A17 (8/256GB)", "colors": ["Black", "Green", "Blue"], "price": 1003000}, {"brand": "Samsung", "model": "Galaxy-A17  (8/128GB)", "colors": ["Black", "Green", "Blue"], "price": 1015000}, {"brand": "Samsung", "model": "Galaxy-A17  (4/128GB)", "colors": ["Black", "Green", "Blue"], "price": 1153000}, {"brand": "Samsung", "model": "Galaxy-A26 5G (8/256GB)", "colors": ["Black", "White", "Mint", "Pink"], "price": 1244000}, {"brand": "Samsung", "model": "Galaxy-A36 5G (8/128GB)", "colors": ["Lavender", "Black", "White", "Lime"], "price": 1386000}, {"brand": "Samsung", "model": "Galaxy-A36 5G (8/256GB)", "colors": ["Lavender", "Black", "White", "Lime"], "price": 1539000}, {"brand": "Samsung", "model": "Galaxy-A56 5G (8/256GB)", "colors": ["Pink", "Olive", "Graphite", "Light Gray"], "price": 1794000}, {"brand": "Samsung", "model": "Galaxy-A37 5G (8/128GB)", "colors": ["White", "Green", "Violet"], "price": 1928000}, {"brand": "Samsung", "model": "Galaxy-A37 5G (8/256GB)", "colors": ["White", "Green", "Violet"], "price": 2159000}, {"brand": "Samsung", "model": "Galaxy-A57 5G (12/256GB)", "colors": ["Violet", "Light Blue", "Navy Blue"], "price": 2696000}, {"brand": "Samsung", "model": "Galaxy S25 FE (8/128GB)", "colors": ["Navy", "Jet Black", "Icy Blue", "White"], "price": 2665000}, {"brand": "Samsung", "model": "Galaxy S25 (12/256GB)", "colors": ["Navy", "Icy Blue", "Mist", "Silver"], "price": 2830000}, {"brand": "Samsung", "model": "Galaxy S25 FE (8/256GB)", "colors": ["Navy", "Jet Black", "Icy Blue", "White"], "price": 3060000}, {"brand": "Samsung", "model": "Galaxy S25 (12/512GB)", "colors": ["Navy", "Icy Blue", "Mist", "Silver"], "price": 3140000}, {"brand": "Samsung", "model": "Galaxy S25+ (12/256GB)", "colors": ["Navy", "Icy Blue", "Mist", "Silver"], "price": 3495000}, {"brand": "Samsung", "model": "Galaxy S25+ (12/512GB)", "colors": ["Navy", "Icy Blue", "Mist", "Silver"], "price": 3860000}, {"brand": "Samsung", "model": "Galaxy Z Flip7 FE (8/128GB)", "colors": ["White", "Black"], "price": 4099000}, {"brand": "Samsung", "model": "Galaxy S25 Ultra (12/256GB)", "colors": ["Titanium Black", "Gray", "Silver blue", "White Silver"], "price": 4125000}, {"brand": "Samsung", "model": "Galaxy S25 Ultra (12/ 512GB)", "colors": ["Titanium Black", "Gray", "Silver blue", "White Silver"], "price": 4640000}, {"brand": "Samsung", "model": "Galaxy S26 (12/256GB)", "colors": ["Violet", "Sky Blue", "White", "Black"], "price": 4756000}, {"brand": "Samsung", "model": "Galaxy S26 (12/512GB)", "colors": ["Violet", "Sky Blue", "White", "Black"], "price": 5333000}, {"brand": "Samsung", "model": "Galaxy S26+ (12/256GB)", "colors": ["Violet", "Silver", "White", "Black"], "price": 5506000}, {"brand": "Samsung", "model": "Galaxy S26+ (12/512GB)", "colors": ["Violet", "Silver", "White", "Black"], "price": 6198000}, {"brand": "Samsung", "model": "Galaxy S26 Ultra (12/256GB)", "colors": ["Black", "Blue", "Violet"], "price": 6297000}, {"brand": "Samsung", "model": "Galaxy S26 Ultra (12/512GB)", "colors": ["Black", "Blue", "Violet"], "price": 7220000}, {"brand": "Samsung", "model": "Galaxy S26 Ultra (16/1TB)", "colors": ["Black", "Blue", "Violet"], "price": 7553000}, {"brand": "Samsung", "model": "Galaxy Z Flip7 FE (8/128GB)", "colors": ["Blue", "Jet Black", "Red", "Mist"], "price": 4099000}, {"brand": "Samsung", "model": "Galaxy Z Flip7 (12/512GB)", "colors": ["Blue", "Jet Black", "Red", "Mist"], "price": 5485000}, {"brand": "Samsung", "model": "Galaxy Z Fold7 (12/256GB)", "colors": ["Blue", "Silver", "Jet Black", "Mist"], "price": 7950000}, {"brand": "MI", "model": "Xiaomi 15 5G (12/512)", "colors": ["White", "Green"], "price": 3219000}, {"brand": "MI", "model": "Xiaomi 15 5G (12/256)", "colors": ["White", "Green"], "price": 3119000}, {"brand": "MI", "model": "Xiaomi 15T Pro 5G (12/512)", "colors": ["Black"], "price": 2419000}, {"brand": "MI", "model": "Xiaomi 15T Pro 5G (12/256)", "colors": ["Black"], "price": 2319000}, {"brand": "MI", "model": "Xiaomi 15T 5G (12/512)", "colors": ["Black", "Gray", "Rose Gold"], "price": 1869000}, {"brand": "MI", "model": "Xiaomi 15T 5G (12/256)", "colors": ["Black", "Gray", "Rose Gold"], "price": 1719000}, {"brand": "MI", "model": "Redmi Note 15 4G (6/128)", "colors": ["Black", "Glacier Blue", "Mist Purple"], "price": 879000}, {"brand": "MI", "model": "Redmi Note 15 4G (8/256)", "colors": ["Black", "Glacier Blue", "Mist Purple"], "price": 999000}, {"brand": "MI", "model": "Redmi Note 15 Pro 4G (8/256)", "colors": ["Black", "Glacier Blue", "Titanium Colour"], "price": 1249000}, {"brand": "MI", "model": "Redmi Note 15 Pro 5G (8/256)", "colors": ["Black", "Glacier Blue", "Titanium Colour"], "price": 1439000}, {"brand": "MI", "model": "Redmi Note 15 Pro+ 5G (12/512)", "colors": ["Black", "Glacier Blue", "Mocha Brown"], "price": 1999000}, {"brand": "MI", "model": "Redmi Note 14 Pro+ 5G (12/512)", "colors": ["Midnight Black", "Lavender Purple", "Frost Blue"], "price": 1799000}, {"brand": "MI", "model": "Redmi Note 14 Pro 5G (12/256)", "colors": ["Midnight Black", "Lavender Purple", "Coral Green"], "price": 1349000}, {"brand": "MI", "model": "Redmi Note 14 Pro 5G (8/256)", "colors": ["Midnight Black", "Coral Green", "Lavender Purple"], "price": 1269000}, {"brand": "MI", "model": "Redmi Note 14 Pro 4G (8/256)", "colors": ["Midnight Black", "Aurora Purple", "Ocean Blue"], "price": 1049000}, {"brand": "MI", "model": "Redmi Note 14 (8/256)", "colors": ["Midnight Black", "Ocean Blue", "Lime Green", "Mist Purple"], "price": 819000}, {"brand": "MI", "model": "Redmi Note 14 (6/128)", "colors": ["Midnight Black", "Ocean Blue", "Lime Green", "Mist Purple"], "price": 719000}, {"brand": "MI", "model": "Redmi 15 4G (8/256)", "colors": ["Sandy Purple", "Titan Gray", "Midnight Black"], "price": 819000}, {"brand": "MI", "model": "Redmi 15 4G (8/128)", "colors": ["Sandy Purple", "Titan Gray", "Midnight Black"], "price": 749000}, {"brand": "MI", "model": "Redmi 15C (8/256)", "colors": ["Black", "Blue", "Green"], "price": 689000}, {"brand": "MI", "model": "Redmi 15C (6/128)", "colors": ["Black", "Blue", "Green"], "price": 599000}, {"brand": "MI", "model": "Redmi 15C (4/128)", "colors": ["Black", "Blue", "Green"], "price": 569000}, {"brand": "MI", "model": "Redmi 14C (8/256)", "colors": ["Midnight Black", "Sage Green", "Starry Blue", "Dreamy Purple"], "price": 549000}, {"brand": "MI", "model": "Redmi 14C (6/128)", "colors": ["Midnight Black", "Sage Green", "Dreamy Purple", "Starry Blue"], "price": 489000}, {"brand": "MI", "model": "Redmi 14C (4/128)", "colors": ["Midnight Black", "Sage Green", "Dreamy Purple", "Starry Blue"], "price": 449000}, {"brand": "MI", "model": "Redmi A5 (4/128)", "colors": ["Midnight Black", "Sandy Gold", "Lake Green", "Ocean Blue"], "price": 529000}, {"brand": "MI", "model": "Redmi A5 (3/64)", "colors": ["Midnight Black", "Sandy Gold", "Lake Green", "Ocean Blue"], "price": 469000}, {"brand": "MI", "model": "Redmi Pad SE 8.7 4G (SIM) 6/128", "colors": ["Graphite Gray", "Aurora Green", "Sky Blue"], "price": 649000}, {"brand": "MI", "model": "Redmi Pad SE 8.7 4G (SIM) 4/128", "colors": ["Graphite Gray"], "price": 579000}, {"brand": "MI", "model": "Redmi Pad SE 11' WiFi (6/128)", "colors": ["Graphite Gray", "Aurora Green", "Sky Blue"], "price": 599000}, {"brand": "MI", "model": "Redmi Pad SE  11' WiFi (4/128)", "colors": ["Graphite Gray", "Sky Blue"], "price": 519000}, {"brand": "MI", "model": "Redmi Pad 2 Pro 5G (8/256)", "colors": ["Silver", "Graphite Gray"], "price": 1549000}, {"brand": "MI", "model": "Redmi Pad 2 4G (8/256)", "colors": ["Mint Green"], "price": 999000}, {"brand": "MI", "model": "Redmi Pad 2 4G (6/128)", "colors": ["Mint Green", "Graphite Gray"], "price": 859000}, {"brand": "MI", "model": "Redmi Pad 2 Pro WiFi (8/256)", "colors": ["Silver", "Graphite Gray", "Lavender Purple"], "price": 1299000}, {"brand": "MI", "model": "Redmi Pad 2 WiFi (8/256)", "colors": ["Graphite Gray", "Mint Green"], "price": 949000}, {"brand": "MI", "model": "Redmi Pad 2 WiFi (6/128)", "colors": ["Graphite Gray", "Purple"], "price": 849000}, {"brand": "MI", "model": "Xiaomi Pad 7 Pro WiFi (12/512)", "colors": ["Grey"], "price": 2349000}, {"brand": "MI", "model": "Redmi Pad Pro WiFi (8/256)", "colors": ["Graphite Gray", "Mint Green", "Ocean Blue"], "price": 1259000}, {"brand": "MI", "model": "Redmi Pad Pro WiFi (8/128)", "colors": ["Graphite Gray", "Mint Green", "Ocean Blue"], "price": 1139000}, {"brand": "MI", "model": "Redmi Pad Pro WiFi (6/128)", "colors": ["Graphite Gray"], "price": 1059000}, {"brand": "MI", "model": "Mi Civi 3 (5G) (12/256GB)", "colors": ["(Gray", "Gold", "Green", "Purple)"], "price": 1265000}, {"brand": "MI", "model": "Mi Civi 5 Pro (5G) (12/256GB)", "colors": ["White", "Purple", "Pi(nk)"], "price": 1799000}, {"brand": "Huawei", "model": "Nova Y63 (6/128GB)", "colors": ["(Black", "Silver)"], "price": 649000}, {"brand": "Huawei", "model": "Nova 12S (8/256GB)", "colors": ["(Black", "Blue)"], "price": 1459000}, {"brand": "Huawei", "model": "Nova 13 (12/256GB)", "colors": ["(Black)"], "price": 1534000}, {"brand": "Huawei", "model": "Nova 14 (12/256GB)", "colors": ["(Black", "Crystal Blue)"], "price": 1499000}, {"brand": "Huawei", "model": "Pura 80 (12/256GB)", "colors": ["(Black", "White", "Gold)"], "price": 2649000}, {"brand": "Huawei", "model": "Pura 80 Ultra (16/512GB)", "colors": ["(Black", "Gold)"], "price": 5199000}, {"brand": "Huawei", "model": "Mate X7 (16/512GB)", "colors": ["(Black", "Red)"], "price": 6499000}, {"brand": "Huawei", "model": "Watch Fit 4 -", "colors": ["(Black", "Purple", "White)"], "price": 429000}, {"brand": "Huawei", "model": "Watch Fit 4 Pro", "colors": ["(Green)"], "price": 719000}, {"brand": "Huawei", "model": "Watch GT 5 (46mm)", "colors": ["(Brown)"], "price": 679000}, {"brand": "Huawei", "model": "Watch GT6 (41mm)", "colors": ["(Purple", "White", "Black)"], "price": 729000}, {"brand": "Huawei", "model": "Watch GT6 (46mm)", "colors": ["(Green", "Black)"], "price": 729000}, {"brand": "Huawei", "model": "Watch GT 6 Pro (46mm)", "colors": ["(Black)"], "price": 969000}, {"brand": "Huawei", "model": "Watch GT 6 Pro (46mm)", "colors": ["(Titanium)"], "price": 1289000}, {"brand": "Huawei", "model": "Watch D2", "colors": ["Gold"], "price": 1179000}, {"brand": "Huawei", "model": "Mate Pad SE 11\" (4/128GB)", "colors": ["(Gray)"], "price": 849000}, {"brand": "Huawei", "model": "Mate Pad 11.5\" (Wifi) (6/128GB)", "colors": ["(Space Gray)"], "price": 1129000}, {"brand": "Huawei", "model": "Mate Pad 11.5\" (Wifi) (8/256GB)", "colors": ["(Space Gray)(PaperMatte Edition)"], "price": 1579000}, {"brand": "Nothing", "model": "CMF Phone 1 (8/256GB)", "colors": ["Black", "Green"], "price": 1080000}, {"brand": "Nothing", "model": "CMF Phone 2Pro (8/128GB)", "colors": ["White"], "price": 1030000}, {"brand": "Nothing", "model": "CMF Phone 2Pro (8/256GB)", "colors": ["White", "Black", "Orange"], "price": 1160000}, {"brand": "Nothing", "model": "Nothing Phone 3A Lite (8/128GB)", "colors": ["Black", "White"], "price": 1030000}, {"brand": "Nothing", "model": "Nothing Phone 3A Lite (8/128GB)", "colors": ["Black", "White"], "price": 1160000}, {"brand": "Nothing", "model": "Nothing Phone 3A  (8/128GB)", "colors": ["Black", "White"], "price": 1420000}, {"brand": "Nothing", "model": "Nothing Phone 3A  (8/256GB)", "colors": ["Blue"], "price": 1630000}, {"brand": "Nothing", "model": "Nothing Phone 3A  Pro (12/256GB)", "colors": ["Black", "Grey"], "price": 2020000}, {"brand": "Nothing", "model": "Nothing Phone 3 (12/256GB)", "colors": ["Black", "White"], "price": 3440000}, {"brand": "Nothing", "model": "Nothing Phone 3 (12/512GB)", "colors": ["Black", "White"], "price": 3870000}, {"brand": "Nothing", "model": "Y04 (4/64)", "colors": ["Gold", "Green"], "price": 499800}, {"brand": "Nothing", "model": "Y04 (4/128)", "colors": ["Gold", "Green"], "price": 559800}, {"brand": "Nothing", "model": "Y19s (4/128)", "colors": ["Black", "Blue"], "price": 649800}, {"brand": "Nothing", "model": "Y19s (6/128)", "colors": ["Black", "Blue"], "price": 699800}, {"brand": "Nothing", "model": "Y21d (4/128)", "colors": ["Black", "Purple"], "price": 869800}, {"brand": "Nothing", "model": "Y31d (8/256)", "colors": ["Black", "Purple"], "price": 1499800}, {"brand": "Nothing", "model": "Y29 (6/128)", "colors": ["White", "Brown"], "price": 849800}, {"brand": "Nothing", "model": "Y29 (8/128)", "colors": ["White", "Brown"], "price": 959800}, {"brand": "Nothing", "model": "Y29 (8/256)", "colors": ["Brown", "White"], "price": 1059800}, {"brand": "Nothing", "model": "V50Lite (8/256)", "colors": ["Gold", "Purple", "Black"], "price": 1499800}, {"brand": "Nothing", "model": "V50 (12/256)", "colors": ["Purple", "Black"], "price": 2199800}, {"brand": "Nothing", "model": "V60 (12/256)", "colors": ["Purple", "Gray"], "price": 2499800}, {"brand": "Oppo", "model": "Reno 15Pro Max(12/512GB)", "colors": ["Duck Brown"], "price": 3499900}, {"brand": "Oppo", "model": "Reno 15 (12/256GB)", "colors": ["Aurora White", "Twilight Blue"], "price": 2799900}, {"brand": "Oppo", "model": "Reno 15F (8/256GB)", "colors": ["Aurora Blue", "Twilight Blue"], "price": 1999900}, {"brand": "Oppo", "model": "A6(8/256GB)", "colors": ["Aurora Gold", "Sapphire Blue"], "price": 1499900}, {"brand": "Oppo", "model": "A6(8/128 GB)", "colors": ["Aurora Gold", "Sapphire Blue"], "price": 1299900}, {"brand": "Oppo", "model": "A6Pro (8/256GB)", "colors": ["Coral Pink", "Steller Blue"], "price": 1299900}, {"brand": "Oppo", "model": "A5Pro (8/256GB)", "colors": ["Olive Green", "Mocha Brown"], "price": 999900}, {"brand": "Oppo", "model": "A5 (8/128GB)", "colors": ["Aurora Green", "Mist White"], "price": 899900}, {"brand": "Oppo", "model": "A5 (6/128GB)", "colors": ["Aurora Green", "Mist White"], "price": 849900}, {"brand": "Oppo", "model": "A5X(4/128 GB)", "colors": ["Midnight Blue", "Laser White"], "price": 629900}, {"brand": "Oppo", "model": "A5X (4/64GB)", "colors": ["Plum Purple", "Ice Blue"], "price": 599900}, {"brand": "Oppo", "model": "A6X (4/64GB )", "colors": ["Midnight Blue", "Laser White"], "price": 529900}, {"brand": "Oppo", "model": "Pad SE (4/128) Lite", "colors": ["Srarlight", "Sliver"], "price": 1199000}, {"brand": "Oppo", "model": "Honor X5b Plus 4G(4/128)", "colors": ["Ocean Blue", "Starry Purple", "Midnight Black"], "price": 419900}, {"brand": "Oppo", "model": "Honor X5b (4/64)", "colors": ["Ocean Blue", "Midnight Black"], "price": 349900}, {"brand": "Oppo", "model": "Honor X5c(4/64)", "colors": ["Ocean", "Black", "Blue", "Silver"], "price": 499900}, {"brand": "Oppo", "model": "Honor X6c(6/128)", "colors": ["Black", "Ocean", "White"], "price": 629900}, {"brand": "Oppo", "model": "Honor X7d (4G)(8/256)", "colors": ["Gold", "Silver", "Black"], "price": 1489000}, {"brand": "Oppo", "model": "Honor X7d (4G)(8/512)", "colors": ["Gold", "Silver", "Black"], "price": 1669000}, {"brand": "Oppo", "model": "Honor X9d (4G)(8/256)", "colors": ["Black", "Brown", "Gold", "Green"], "price": 1489000}, {"brand": "Oppo", "model": "Honor X9d (4G)(12/256)", "colors": ["Black", "Brown", "Gold", "Green"], "price": 1669000}, {"brand": "Oppo", "model": "Honor Pad X8a (4G)(4/128)", "colors": ["Silver", "Lake", "Black"], "price": 739900}, {"brand": "Oppo", "model": "Honor Pad X8a (4G)(8/256)", "colors": ["Silver", "Lake", "Black"], "price": 1049000}, {"brand": "Oppo", "model": "Magic 6 Pro 5G (12/512)", "colors": ["Green", "Black", "Purple", "White"], "price": 4699000}, {"brand": "Oppo", "model": "Honor  400 (12/256)", "colors": ["black", "gold"], "price": 1769000}, {"brand": "Oppo", "model": "Honor  400 (12/512)", "colors": ["black", "gold", "Blue"], "price": 1969000}, {"brand": "Oppo", "model": "Honor  400 Pro (12/512)", "colors": ["Black", "Silver"], "price": 2569000}, {"brand": "Oppo", "model": "Watch 4", "colors": ["Watch 4"], "price": 349900}, {"brand": "Oppo", "model": "Honor Pad X8b (8/512)", "colors": ["Blue", "Black", "Silver", "White"], "price": 999900}, {"brand": "Oppo", "model": "Pova Slim(8/256)", "colors": ["Black", "White"], "price": 1299900}, {"brand": "Oppo", "model": "Pova 7 (8/256)", "colors": ["Black", "White", "Silver"], "price": 1099900}, {"brand": "Oppo", "model": "Pova 7 Ultra 5G (12/256)", "colors": ["Black", "White", "Silver"], "price": 1729900}, {"brand": "Oppo", "model": "Spark Go 2(4/256)", "colors": ["Black", "White"], "price": 549900}, {"brand": "Oppo", "model": "Spark Go 3(4/128)", "colors": ["Blue Purple Grey"], "price": 549900}, {"brand": "Oppo", "model": "Spark Go 3(4/64)", "colors": ["Blue Purple Grey"], "price": 499900}, {"brand": "Oppo", "model": "Spark 40C(4/128)", "colors": ["Grey", "White"], "price": 569900}, {"brand": "Oppo", "model": "Spark 40C(8/128)", "colors": ["Grey", "White"], "price": 599900}, {"brand": "Oppo", "model": "Spark 40C(8/256)", "colors": ["Grey", "White"], "price": 669900}, {"brand": "Oppo", "model": "Spark 40 Pro Plus (8/128)", "colors": ["Black", "White", "Silver"], "price": 799900}, {"brand": "Oppo", "model": "Spark 40 Pro Plus (8/256)", "colors": ["Black", "White", "Silver"], "price": 849900}, {"brand": "Oppo", "model": "V Flip 2 5G(8/256)", "colors": ["Green"], "price": 1899000}, {"brand": "Oppo", "model": "Mega Pad Pro(8/128)", "colors": ["Grey"], "price": 1129900}, {"brand": "Oppo", "model": "Mega Pad Pro(8/256)", "colors": ["Grey"], "price": 1199900}, {"brand": "Infinix", "model": "Smart 10 (4+64)", "colors": ["Black", "Titanium", "Gold", "Blue"], "price": 469900}, {"brand": "Infinix", "model": "Smart 10 (4+128)", "colors": ["Black", "Titanium", "Gold", "Blue"], "price": 499900}, {"brand": "Infinix", "model": "Smart 10 (4+256)", "colors": ["Black", "Titanium", "Gold", "Blue"], "price": 549900}, {"brand": "Infinix", "model": "Smart 20 (4+64)", "colors": ["Black", "Titanium", "Gold", "Blue"], "price": 499900}, {"brand": "Infinix", "model": "Smart 20 (4+128)", "colors": ["Black", "Titanium", "Gold", "Blue"], "price": 549900}, {"brand": "Infinix", "model": "Hot 60i (4+128)", "colors": ["Titanium", "Green", "Black", "Purple"], "price": 559900}, {"brand": "Infinix", "model": "Hot 60i (6+128)", "colors": ["Titanium", "Green", "Black", "Purple"], "price": 579900}, {"brand": "Infinix", "model": "Hot 60i (8+256)", "colors": ["Titanium", "Green", "Black", "Purple"], "price": 669900}, {"brand": "Infinix", "model": "Hot 60 Pro (8+128)", "colors": ["Black", "Purple", "Titanium", "Green", "Yellow"], "price": 699900}, {"brand": "Infinix", "model": "Hot 60 Pro (8+256)", "colors": ["Black", "Purple", "Titanium", "Green", "Yellow"], "price": 749900}, {"brand": "Infinix", "model": "Hot 60 Pro Plus (8+128)", "colors": ["Black", "Purple", "Titanium", "Green", "Yellow"], "price": 799900}, {"brand": "Infinix", "model": "Hot 50 Pro Plus (8+256)", "colors": ["Grey", "Black", "Purple"], "price": 849900}, {"brand": "Infinix", "model": "Note 60 Edge(8/256)", "colors": ["Titanium", "Green", "Black", "Blue"], "price": 1199000}, {"brand": "Infinix", "model": "Note 60 (8/256)", "colors": ["Titanium", "Pink", "Brown", "Blue"], "price": 1399900}, {"brand": "Infinix", "model": "Note 60 Pro (12+256)", "colors": ["Black", "Titanium", "Green", "Red"], "price": 1699900}, {"brand": "Infinix", "model": "Note 50 Pro (12+256)", "colors": ["Black", "Titanium", "Purple"], "price": 1199900}, {"brand": "Infinix", "model": "Xpad 30E (4+128)", "colors": ["Purple", "Green", "Blue"], "price": 849900}, {"brand": "Infinix", "model": "Xpad 30E (8+256)", "colors": ["Purple", "Green", "Blue"], "price": 1149900}, {"brand": "Poco", "model": "C71 (3/64GB)", "colors": ["(Black", "Blue", "Gold)"], "price": 469000}, {"brand": "Poco", "model": "C71 (4/128GB)", "colors": ["(Black", "Blue", "Gold)"], "price": 529000}, {"brand": "Poco", "model": "C85 (8/256GB)", "colors": ["(Black", "Purple", "Green)"], "price": 679000}, {"brand": "Poco", "model": "C85 (6/128GB)", "colors": ["(Black", "Purple", "Green)"], "price": 589000}, {"brand": "Realme", "model": "Note 70(4/64GB)", "colors": ["Gold", "Black"], "price": 499900}, {"brand": "Realme", "model": "Note 70(4/128GB)", "colors": ["Gold", "Black"], "price": 599900}, {"brand": "Realme", "model": "C71(6/128GB)", "colors": ["White"], "price": 729900}, {"brand": "Realme", "model": "15T (8/256GB)", "colors": ["Sliver"], "price": 1499900}, {"brand": "Realme", "model": "C85 4G(6/128GB)", "colors": ["Blue", "Black"], "price": 999000}, {"brand": "Realme", "model": "C85 4G(8/256GB)", "colors": ["Blue", "Black"], "price": 1099900}, {"brand": "Realme", "model": "V80 Design (8/128)", "colors": ["Black", "Pale Amber", "Celadon Cyan"], "price": 699900}, {"brand": "Realme", "model": "V80 Design (8/128)", "colors": ["Black", "Pale Amber", "Celadon Cyan"], "price": 769900}, {"brand": "Realme", "model": "Neo 3 (5G) (8/256)", "colors": ["Black", "Gold", "Silver"], "price": 979900}, {"brand": "Realme", "model": "V70 (8/256)", "colors": ["Sunshine Gold"], "price": 659900}, {"brand": "Realme", "model": "V70 Design (8/128)", "colors": ["Green", "Gray"], "price": 559900}, {"brand": "Realme", "model": "V70 Max (6/128)", "colors": ["Green", "Gray"], "price": 519900}, {"brand": "Realme", "model": "A56 (4/128)", "colors": ["Black", "Gold"], "price": 519900}, {"brand": "Realme", "model": "A36(4/64)", "colors": ["Black", "Gold", "Green"], "price": 469900}, {"brand": "Itel", "model": "A100C (3/64)", "colors": ["Black", "Gold", "Blue", "Green"], "price": 419900}, {"brand": "Itel", "model": "A100C (3/128)", "colors": ["Black", "Gold", "Blue", "Green"], "price": 439900}, {"brand": "Itel", "model": "City 100 (4/128)", "colors": ["Blue", "Titanium", "Purple"], "price": 429900}, {"brand": "Itel", "model": "City 100 (4/256)", "colors": ["Blue", "Titanium", "Purple"], "price": 559900}, {"brand": "Itel", "model": "S25 Ultra (8/256)", "colors": ["Blue", "Titanium", "Black"], "price": 749900}, {"brand": "Itel", "model": "TAB 11(4/128)", "colors": ["Grey"], "price": 679900}, {"brand": "Itel", "model": "TAB30GT (Keyboard)", "colors": ["Grey", "Blue"], "price": 829900}, {"brand": "Itel", "model": "TAB 11(4/128)", "colors": ["Grey"], "price": 679900}, {"brand": "Itel", "model": "Mega Pad Pro(8/128)", "colors": ["Grey"], "price": 1129900}, {"brand": "Itel", "model": "Mega Pad Pro(8/256)", "colors": ["Grey"], "price": 1199900}, {"brand": "Itel", "model": "Mate Pad SE 11\" (4/128GB)", "colors": ["(Gray)"], "price": 849000}, {"brand": "Itel", "model": "Mate Pad 11.5\" (Wifi) (6/128GB)", "colors": ["(Space Gray)"], "price": 1129000}, {"brand": "Itel", "model": "Mate Pad 11.5\" (Wifi) (8/256GB)", "colors": ["(Space Gray)(PaperMatte Edition)"], "price": 1579000}, {"brand": "Itel", "model": "Redmi Pad SE 8.7 4G (SIM) 6/128", "colors": ["Graphite Gray", "Aurora Green", "Sky Blue"], "price": 649000}, {"brand": "Itel", "model": "Redmi Pad SE 8.7 4G (SIM) 4/128", "colors": ["Graphite Gray"], "price": 579000}, {"brand": "Itel", "model": "Redmi Pad SE 8.7 WiFi (6/128)", "colors": ["Graphite Gray", "Aurora Green", "Sky Blue"], "price": 599000}, {"brand": "Itel", "model": "Redmi Pad SE 8.7 WiFi (4/128)", "colors": ["Graphite Gray", "Sky Blue"], "price": 519000}, {"brand": "Itel", "model": "Redmi Pad 2 Pro 5G (8/256)", "colors": ["Silver", "Graphite Gray"], "price": 1369000}, {"brand": "Itel", "model": "Redmi Pad 2 4G (8/256)", "colors": ["Mint Green"], "price": 999000}, {"brand": "Itel", "model": "Redmi Pad 2 4G (6/128)", "colors": ["Mint Green", "Graphite Gray"], "price": 859000}, {"brand": "Itel", "model": "Redmi Pad 2 Pro WiFi (8/256)", "colors": ["Silver", "Graphite Gray", "Lavender Purple"], "price": 1299000}, {"brand": "Itel", "model": "Redmi Pad 2 WiFi (8/256)", "colors": ["Graphite Gray", "Mint Green"], "price": 849000}, {"brand": "Itel", "model": "Redmi Pad 2 WiFi (6/128)", "colors": ["Graphite Gray", "Purple"], "price": 849000}, {"brand": "Itel", "model": "Xiaomi Pad 7 Pro WiFi (12/512)", "colors": ["Grey"], "price": 2169000}, {"brand": "Itel", "model": "Redmi Pad Pro WiFi (8/256)", "colors": ["Graphite Gray", "Mint Green", "Ocean Blue"], "price": 1259000}, {"brand": "Itel", "model": "Redmi Pad Pro WiFi (8/128)", "colors": ["Graphite Gray", "Mint Green", "Ocean Blue"], "price": 1139000}, {"brand": "Itel", "model": "Redmi Pad Pro WiFi (6/128)", "colors": ["Graphite Gray"], "price": 1059000}];
+const INTEREST = {"Silver": {"3M": 0.05, "6M": 0.05}, "Gold": {"3M": 0.05, "6M": 0.06}, "Platinum": {"3M": 0.05, "6M": 0.06}};
+const DOWNPAYMENTS = {"Silver": 0.3, "Gold": 0.4, "Platinum": 0.5};
+const CARE_RATE = 0.02;
+
+const $ = (id) => document.getElementById(id);
+const mmk = (n) => new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0)) + ' Ks';
+
+const state = { selection: null, calc: null };
+
+function uniq(arr) { return [...new Set(arr)]; }
+
+function populateBrands() {
+  const brands = uniq(PRODUCTS.map(p => p.brand)).sort();
+  $('brand').innerHTML = brands.map(b => `<option>${b}</option>`).join('');
+  populateModels();
+  $('countProducts').textContent = PRODUCTS.length;
+}
+
+function populateModels() {
+  const brand = $('brand').value;
+  const models = PRODUCTS.filter(p => p.brand === brand).map(p => p.model);
+  $('model').innerHTML = uniq(models).map(m => `<option>${m}</option>`).join('');
+  populateColors();
+}
+
+function populateColors() {
+  const brand = $('brand').value;
+  const model = $('model').value;
+  const item = PRODUCTS.find(p => p.brand === brand && p.model === model);
+  const colors = item ? item.colors : [];
+  $('color').innerHTML = colors.map(c => `<option>${c}</option>`).join('');
+  updatePrice();
+}
+
+function updatePrice() {
+  const brand = $('brand').value;
+  const model = $('model').value;
+  const item = PRODUCTS.find(p => p.brand === brand && p.model === model);
+  $('price').value = item ? item.price : '';
+  updateSummary();
+}
+
+function calcEstimate() {
+  const brand = $('brand').value;
+  const model = $('model').value;
+  const color = $('color').value;
+  const price = Number($('price').value || 0);
+  const plan = $('plan').value;
+  const monthsKey = $('months').value;
+  const months = Number(monthsKey.replace('M',''));
+  const dpRate = DOWNPAYMENTS[plan] ?? 0.3;
+  const interestRate = INTEREST[plan]?.[monthsKey] ?? 0;
+  const downPayment = price * dpRate;
+  const balance = price - downPayment;
+  const interestAmount = balance * interestRate;
+  const totalInstallment = balance + interestAmount;
+  const monthly = totalInstallment / months;
+  const care = price * CARE_RATE;
+
+  state.selection = {brand, model, color, price, plan, monthsKey};
+  state.calc = {dpRate, interestRate, downPayment, balance, interestAmount, totalInstallment, monthly, care};
+
+  $('rPlan').textContent = `${plan} / ${monthsKey}`;
+  $('rInterest').textContent = Math.round(interestRate * 100) + '%';
+  $('rDown').textContent = mmk(downPayment);
+  $('rMonthly').textContent = mmk(monthly);
+  $('rBalance').textContent = mmk(balance);
+  $('rTotal').textContent = mmk(totalInstallment);
+  $('rCare').textContent = mmk(care);
+
+  updateSummary();
+}
+
+function updateSummary() {
+  const brand = $('brand').value;
+  const model = $('model').value;
+  const color = $('color').value;
+  const price = Number($('price').value || 0);
+  const plan = $('plan').value;
+  const months = $('months').value;
+  $('liveSummary').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+      <div><b style="display:block;color:var(--muted);font-size:12px;">Brand</b><div>${brand || '-'} </div></div>
+      <div><b style="display:block;color:var(--muted);font-size:12px;">Model</b><div>${model || '-'} </div></div>
+      <div><b style="display:block;color:var(--muted);font-size:12px;">Colour</b><div>${color || '-'} </div></div>
+      <div><b style="display:block;color:var(--muted);font-size:12px;">Retail Price</b><div>${price ? mmk(price) : '-'} </div></div>
+      <div><b style="display:block;color:var(--muted);font-size:12px;">Plan</b><div>${plan} </div></div>
+      <div><b style="display:block;color:var(--muted);font-size:12px;">Term</b><div>${months} </div></div>
+    </div>`;
+}
+
+function renderPlanTable() {
+  const rows = Object.keys(INTEREST).map(plan => `
+    <tr>
+      <td><span class="badge">${plan}</span></td>
+      <td>${Math.round((DOWNPAYMENTS[plan]||0)*100)}%</td>
+      <td>${Math.round((INTEREST[plan]['3M']||0)*100)}%</td>
+      <td>${Math.round((INTEREST[plan]['6M']||0)*100)}%</td>
+    </tr>
+  `).join('');
+  $('planTable').innerHTML = rows;
+}
+
+function goStep2() {
+  calcEstimate();
+  $('step2Section').classList.add('show');
+  const now = new Date();
+  $('sDate').value = now.toISOString().slice(0,10);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem('ans_hybrid_records') || '[]'); }
+  catch { return []; }
+}
+
+function setRecords(records) {
+  localStorage.setItem('ans_hybrid_records', JSON.stringify(records));
+}
+
+function renderRecords() {
+  const records = getRecords();
+  $('countRecords').textContent = records.length;
+  $('recordsTable').querySelector('tbody').innerHTML = records.slice().reverse().map(r => `
+    <tr>
+      <td>${r.date||''}</td>
+      <td>${r.customerName||''}</td>
+      <td>${r.customerPhone||''}</td>
+      <td>${r.brand||''}</td>
+      <td>${r.model||''}</td>
+      <td>${mmk(r.price||0)}</td>
+      <td>${r.plan||''} / ${r.monthsKey||''}</td>
+      <td>${mmk(r.monthly||0)}</td>
+    </tr>
+  `).join('');
+}
+
+function signatureData(canvas) {
+  return canvas.toDataURL('image/png');
+}
+
+function saveRecord() {
+  if (!state.selection || !state.calc) calcEstimate();
+
+  const record = {
+    date: $('sDate').value,
+    customerName: $('customerName').value,
+    customerPhone: $('customerPhone').value,
+    customerNrc: $('customerNrc').value,
+    customerAddress: $('customerAddress').value,
+    guarantorName: $('guarantorName').value,
+    guarantorPhone: $('guarantorPhone').value,
+    guarantorNrc: $('guarantorNrc').value,
+    guarantorAddress: $('guarantorAddress').value,
+    imei: $('imei').value,
+    carePlan: $('carePlan').value,
+    remark: $('remark').value,
+    customerSignature: signatureData($('sigCustomer')),
+    shopSignature: signatureData($('sigShop')),
+    ...state.selection,
+    ...state.calc
+  };
+  const records = getRecords();
+  records.push(record);
+  setRecords(records);
+  renderRecords();
+  alert('Record saved in this device browser.');
+}
+
+function exportCSV() {
+  const records = getRecords();
+  if (!records.length) {
+    alert('No records to export yet.');
+    return;
+  }
+  const headers = ['DATE','CUSTOMER NAME','CUSTOMER PH NO','CUSTOMER NRC NO','CUSTOMER ADDRESS','GUARANTOR NAME','GUARANTOR PH NO','GUARANTOR NRC NO','GUARANTOR ADDRESS','PH BRAND','MODEL','COLOUR','IMEI','PRICE','PLAN','MONTHLY PLAN','DOWNPAYMENT','BALANCE','MONTHLY AMOUNT','CARE PLAN','REMARK'];
+  const rows = records.map(r => [
+    r.date, r.customerName, r.customerPhone, r.customerNrc, r.customerAddress, r.guarantorName, r.guarantorPhone,
+    r.guarantorNrc, r.guarantorAddress, r.brand, r.model, r.color, r.imei, r.price, r.plan, r.monthsKey,
+    Math.round(r.downPayment||0), Math.round(r.balance||0), Math.round(r.monthly||0), r.carePlan, r.remark
+  ]);
+  const csv = [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ANS_Hybrid_Installment_Records.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetForm() {
+  ['customerName','customerPhone','customerNrc','customerAddress','guarantorName','guarantorPhone','guarantorNrc','guarantorAddress','imei','remark'].forEach(id => $(id).value = '');
+  $('carePlan').value = 'yes';
+  clearCanvas($('sigCustomer'));
+  clearCanvas($('sigShop'));
+}
+
+function setupCanvas(canvas, clearBtnId) {
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  let drawing = false;
+
+  function pos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches ? e.touches[0] : e;
+    return {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function start(e) {
+    drawing = true;
+    const p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    e.preventDefault();
+  }
+
+  function move(e) {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    e.preventDefault();
+  }
+
+  function end() { drawing = false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+
+  canvas.addEventListener('touchstart', start, { passive:false });
+  canvas.addEventListener('touchmove', move, { passive:false });
+  window.addEventListener('touchend', end);
+
+  $(clearBtnId).addEventListener('click', () => clearCanvas(canvas));
+}
+
+function clearCanvas(canvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+$('brand').addEventListener('change', populateModels);
+$('model').addEventListener('change', populateColors);
+$('color').addEventListener('change', updatePrice);
+$('plan').addEventListener('change', updateSummary);
+$('months').addEventListener('change', updateSummary);
+$('btnCalculate').addEventListener('click', calcEstimate);
+$('btnConfirm').addEventListener('click', goStep2);
+$('btnSave').addEventListener('click', saveRecord);
+$('btnExport').addEventListener('click', exportCSV);
+$('btnPrint').addEventListener('click', () => window.print());
+$('btnReset').addEventListener('click', resetForm);
+
+populateBrands();
+renderPlanTable();
+renderRecords();
+setupCanvas($('sigCustomer'), 'clearCustomer');
+setupCanvas($('sigShop'), 'clearShop');
+calcEstimate();
+</script>
+</body>
+</html>
